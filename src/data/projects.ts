@@ -1,0 +1,31 @@
+export type Area = 'ml' | 'backend';
+export type Project = { name: string; repo: string; areas: Area[]; text: string; stack: string; shot?: { file: string; w: number; h: number; alt: string } };
+
+export const projects: Project[] = [
+  { name: 'StayGone', repo: 'StayGone', areas: ['backend', 'ml'],
+    text: 'Proof of deletion for applications that copy user data into many places, including vector databases. It also tests what an AI search still says about erased users.',
+    stack: 'Java 21, Python, Kafka, PostgreSQL, Redis, Qdrant' },
+  { name: 'Emotion classifier', repo: 'Emotion-Classification-Fine-Tuning-Robustness-Evaluation', areas: ['ml'],
+    text: 'DistilBERT fine-tuned with LoRA to read emotion in tweets, reaching 80.4% test accuracy against a 24.8% untrained baseline, then tested on seven kinds of noisy text.',
+    stack: 'Python, PyTorch, Hugging Face, LoRA' },
+  { name: 'Surge Seat', repo: 'Ticket-Sale', areas: ['backend'],
+    text: 'A flash-sale ticket booking engine. In two load tests on one laptop, with 2,000 shoppers and ten injected faults, no seat was sold twice, nobody was charged twice for a booking and the ledger balanced.',
+    stack: 'Java, Spring Boot, React, PostgreSQL, Redis, Kafka',
+    shot: { file: 'surge-seat.webp', w: 1440, h: 900, alt: 'Surge Seat’s seat map with seat C2 selected' } },
+  { name: 'LLM Observatory', repo: 'LLM-Observability', areas: ['ml', 'backend'],
+    text: 'Tracing for applications that call language models: cost, latency percentiles, prompt and response replay, and alerts.',
+    stack: 'Python, FastAPI, Next.js, Redis, PostgreSQL' },
+  { name: 'Orchestrix', repo: 'Orchestrix', areas: ['backend'],
+    text: 'A distributed job and workflow engine. Each PDF page is its own job; crash a worker halfway and the others take over its pages.',
+    stack: 'Java 21, Spring Boot, Kafka, PostgreSQL, Redis',
+    shot: { file: 'orchestrix.webp', w: 1280, h: 900, alt: 'Orchestrix dashboard showing a crashed worker and its page waiting to be reassigned' } },
+  { name: 'Brain tumor detection', repo: 'Brain-Tumor-Detection', areas: ['ml'],
+    text: 'A ResNet-50 that sorts MRI scans into four classes, trained on 13,196 images and served as a web app. A learning project, not a diagnostic tool.',
+    stack: 'Python, PyTorch, Flask' },
+  { name: 'NeuroSense', repo: 'NeuroSense-Autism-Screening', areas: ['ml'],
+    text: 'An autism screening aid that compares four classifiers, picks an SVM by held-out ROC-AUC (0.90) and explains each result with SHAP. Not a diagnosis.',
+    stack: 'Python, scikit-learn, SHAP, Streamlit' },
+  { name: 'Income prediction API', repo: 'income-prediction-api', areas: ['ml', 'backend'],
+    text: 'An XGBoost model trained on US census data (84.3% accuracy), served as a validated REST API.',
+    stack: 'Python, XGBoost, FastAPI, Docker' },
+];

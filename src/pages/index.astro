@@ -3,18 +3,20 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/source-sans-3';
 import '../styles/global.css';
 import { modes, scenarios } from '../data/results';
+import { clean, noise } from '../data/robustness';
+import { projects } from '../data/projects';
 
-const title = 'Arckit Arihant: backend, distributed systems and machine learning';
-const description = 'Projects by Arckit Arihant, including StayGone, which tests whether deleted user data comes back.';
+const title = 'Arckit Arihant: AI, machine learning and backend engineering';
+const description = 'AI, machine learning and backend projects by Arckit Arihant, with results you can explore.';
 const gh = 'https://github.com/arckit11';
 const base = import.meta.env.BASE_URL;
 const home = new URL(base, Astro.site).href;
 const first = scenarios[0];
 const tools = [
   ['Languages', 'Java, Python, TypeScript, SQL'],
-  ['Backend', 'Spring Boot, FastAPI, Kafka, PostgreSQL, Redis'],
+  ['Backend', 'Spring Boot, FastAPI, Flask, Kafka, PostgreSQL, Redis'],
+  ['AI and machine learning', 'PyTorch, scikit-learn, Hugging Face, LoRA, XGBoost, SHAP'],
   ['Frontend', 'React, Next.js'],
-  ['Machine learning', 'PyTorch, scikit-learn, Hugging Face'],
   ['Operations', 'Docker, Prometheus, Grafana'],
 ];
 ---
@@ -33,23 +35,56 @@ const tools = [
     <meta property="og:url" content={home} />
     <meta property="og:image" content={`${home}img/share.png`} />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+    </script>
   </head>
   <body>
-    <header class="wrap flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 py-6">
-      <a href="#top" class="font-display text-xl font-bold !text-ink !no-underline">Arckit Arihant</a>
-      <nav aria-label="Main" class="flex gap-6">
-        <a href="#work">Projects</a>
-        <a href="#tools">Tools</a>
-        <a href={gh}>GitHub</a>
-      </nav>
+    <header class="bar">
+      <div class="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">
+        <a href="#top" class="font-display text-xl font-bold !text-ink !no-underline">Arckit Arihant</a>
+        <nav aria-label="Main" class="flex items-center gap-5 text-base">
+          <a href="#work" class="nav">Projects</a>
+          <a href="#tools" class="nav">Tools</a>
+          <a href={gh} class="nav">GitHub</a>
+          <button type="button" id="theme" class="chip js-only">Dark theme</button>
+        </nav>
+      </div>
     </header>
 
     <main id="top">
       <section class="wrap pt-10 pb-20" aria-labelledby="hero-title">
-        <h1 id="hero-title" class="max-w-4xl text-[clamp(2.5rem,7vw,4.75rem)] font-extrabold">I build backend systems, then try to break them.</h1>
-        <p class="mt-6 max-w-2xl text-xl text-soft">Here is one of those tests. My project <a href={`${gh}/StayGone`}>StayGone</a> deletes users while things go wrong, then reads every data store to see whether they came back. Pick any result.</p>
+        <h1 id="hero-title" class="max-w-4xl text-[clamp(2.4rem,6.5vw,4.5rem)] font-extrabold">I build AI models and backend systems, then try to break them.</h1>
+        <p class="mt-6 max-w-2xl text-xl text-soft">Two of those tests are below. Feed a language model messy text, or delete users from a system while things fail.</p>
 
-        <div class="mt-10">
+        <div role="tablist" aria-label="Choose an experiment" class="tabs js-only mt-10">
+          <button type="button" role="tab" id="tab-ml" aria-controls="panel-ml" aria-selected="true">Break a model</button>
+          <button type="button" role="tab" id="tab-be" aria-controls="panel-be" aria-selected="false" tabindex="-1">Break a backend</button>
+        </div>
+
+        <div id="panel-ml" role="tabpanel" aria-labelledby="tab-ml" class="mt-6">
+          <p class="max-w-2xl">My <a href={`${gh}/Emotion-Classification-Fine-Tuning-Robustness-Evaluation`}>emotion classifier</a> reads tweets with {clean.accuracy.toFixed(1)}% accuracy when the text is clean. Pick a kind of noise to see what it does.</p>
+          <ul class="mt-5 grid gap-1">
+            {noise.map((n, i) => (
+              <li>
+                <button type="button" class="noise" aria-pressed={i === 0 ? 'true' : 'false'} data-what={n.what} data-example={n.example} data-acc={n.accuracy.toFixed(1)} data-drop={(clean.accuracy - n.accuracy).toFixed(1)} data-f1={n.f1.toFixed(3)}>
+                  <span class="noise-name">{n.name}</span>
+                  <span class="track" aria-hidden="true"><span class="fill" style={`width:${n.accuracy}%`}></span><span class="mark" style={`left:${clean.accuracy}%`}></span></span>
+                  <span class="noise-val">{n.accuracy.toFixed(1)}%</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div aria-live="polite" class="mt-5 max-w-3xl border-l-4 border-rule pl-4">
+            <p id="n-what" class="font-semibold">{noise[0].what}</p>
+            <p id="n-example">{noise[0].example}</p>
+            <p class="text-soft">Accuracy <span id="n-acc">{noise[0].accuracy.toFixed(1)}</span>%, down <span id="n-drop">{(clean.accuracy - noise[0].accuracy).toFixed(1)}</span> points. Macro F1 <span id="n-f1">{noise[0].f1.toFixed(3)}</span>, against {clean.f1} on clean text.</p>
+          </div>
+          <p class="mt-4 text-base text-soft">The line on each bar marks accuracy on clean text.</p>
+        </div>
+
+        <div id="panel-be" role="tabpanel" aria-labelledby="tab-be" class="mt-6">
+          <p class="mb-5 max-w-2xl"><a href={`${gh}/StayGone`}>StayGone</a> deletes users while things go wrong, then reads every data store to see whether they came back. Pick any result.</p>
           <table class="grid-results">
             <caption class="sr-only">StayGone results for ten failure scenarios under three deletion designs</caption>
             <colgroup><col style="width:25%" /><col /><col /><col /></colgroup>
@@ -81,44 +116,32 @@ const tools = [
       <section id="work" class="border-t border-rule py-20">
         <div class="wrap">
           <h2>Projects</h2>
+          <div class="js-only mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="Filter projects">
+            <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-filter="ml" aria-pressed="false">AI and ML</button>
+            <button type="button" class="chip" data-filter="backend" aria-pressed="false">Backend</button>
+            <span id="count" aria-live="polite" class="ml-2 text-base text-soft">{projects.length} projects</span>
+          </div>
 
-          <article class="mt-12">
-            <h3><a href={`${gh}/StayGone`}>StayGone</a></h3>
-            <p class="mt-3 max-w-2xl">Proof of deletion for applications that copy user data into many places. It covers PostgreSQL, Kafka, Redis, MongoDB, Elasticsearch, S3 and vector databases, and comes with guard libraries for Java and Python, a web app, signed reports and a CI plugin.</p>
-            <p class="mt-2 text-soft">Java 21, Python, Kafka, PostgreSQL, Redis, Docker</p>
-          </article>
-
-          <article class="mt-20 grid items-start gap-8 md:grid-cols-[2fr_3fr]">
-            <div>
-              <h3><a href={`${gh}/Ticket-Sale`}>Surge Seat</a></h3>
-              <p class="mt-3">A flash-sale ticket booking engine. In two load tests on one laptop, with 2,000 shoppers and ten injected faults, no seat was sold twice, nobody was charged twice for a booking and the ledger balanced.</p>
-              <p class="mt-2 text-soft">Java, Spring Boot, React, PostgreSQL, Redis, Kafka</p>
-            </div>
-            <img class="shot" src={`${base}img/surge-seat.webp`} width="1440" height="900" loading="lazy" alt="Surge Seat’s seat map with seat C2 selected and a button to hold it" />
-          </article>
-
-          <article class="mt-20 grid items-start gap-8 md:grid-cols-[3fr_2fr]">
-            <div class="md:order-2">
-              <h3><a href={`${gh}/Orchestrix`}>Orchestrix</a></h3>
-              <p class="mt-3">A distributed job and workflow engine, shown through a document pipeline. Each PDF page is its own job. Crash a worker halfway through and the others take over its pages.</p>
-              <p class="mt-2 text-soft">Java 21, Spring Boot, Kafka, PostgreSQL, Redis</p>
-            </div>
-            <img class="shot md:order-1" src={`${base}img/orchestrix.webp`} width="1280" height="900" loading="lazy" alt="Orchestrix dashboard showing a crashed worker and its page waiting to be reassigned" />
-          </article>
-
-          <div class="mt-20 grid gap-12 md:grid-cols-2">
-            <article class="border-t-2 border-ink pt-5">
-              <h3><a href={`${gh}/LLM-Observability`}>LLM Observatory</a></h3>
-              <p class="mt-3">Tracing for applications that call language models: cost, latency percentiles, prompt and response replay, and alerts.</p>
-              <p class="mt-2 text-soft">Python, FastAPI, Next.js, Redis, PostgreSQL</p>
-            </article>
-            <article class="border-t-2 border-ink pt-5">
-              <h3><a href={`${gh}/Emotion-Classification-Fine-Tuning-Robustness-Evaluation`}>Emotion classifier</a></h3>
-              <p class="mt-3">DistilBERT fine-tuned with LoRA to read emotion in tweets, reaching 80.4% test accuracy against a 24.8% baseline. Tested on seven kinds of noisy text; cutting tweets short hurt most.</p>
-              <p class="mt-2 text-soft">Python, PyTorch, Hugging Face</p>
-            </article>
+          <div class="mt-8 grid gap-x-10 gap-y-12 md:grid-cols-2">
+            {projects.map((p) => (
+              <article class="project border-t-2 border-ink pt-5" data-areas={p.areas.join(' ')}>
+                <h3><a href={`${gh}/${p.repo}`}>{p.name}</a></h3>
+                <p class="mt-3">{p.text}</p>
+                <p class="mt-2 text-base text-soft">{p.stack}</p>
+                {p.shot && (
+                  <button type="button" class="zoom mt-5" data-src={`${base}img/${p.shot.file}`} data-alt={p.shot.alt} aria-label={`Enlarge screenshot of ${p.name}`}>
+                    <img class="shot" src={`${base}img/${p.shot.file}`} width={p.shot.w} height={p.shot.h} loading="lazy" alt={p.shot.alt} />
+                  </button>
+                )}
+              </article>
+            ))}
           </div>
         </div>
+        <dialog id="viewer" aria-label="Screenshot">
+          <form method="dialog"><button class="chip mb-3">Close</button></form>
+          <img id="viewer-img" alt="" />
+        </dialog>
       </section>
 
       <section id="tools" class="border-t border-rule py-20">
@@ -140,13 +163,77 @@ const tools = [
     </footer>
 
     <script>
-      const cells = document.querySelectorAll<HTMLButtonElement>('.cell');
-      const set = (id: string, value = '') => { document.getElementById(id)!.textContent = value; };
+      const all = <T extends Element = HTMLButtonElement>(q: string) => Array.from(document.querySelectorAll<T & HTMLElement>(q));
+      const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+      const set = (id: string, value = '') => { byId(id).textContent = value; };
+      const press = (list: HTMLElement[], on: HTMLElement) => list.forEach((el) => el.setAttribute('aria-pressed', String(el === on)));
+      document.documentElement.classList.add('js');
+
+      const cells = all('.cell');
       cells.forEach((cell) => cell.addEventListener('click', () => {
-        cells.forEach((c) => c.setAttribute('aria-pressed', String(c === cell)));
+        press(cells, cell);
         const { what, detail, mode, how } = cell.dataset;
         set('what', what); set('detail', detail); set('mode', mode); set('how', how);
       }));
+
+      const rows = all('.noise');
+      rows.forEach((row) => row.addEventListener('click', () => {
+        press(rows, row);
+        const d = row.dataset;
+        set('n-what', d.what); set('n-example', d.example); set('n-acc', d.acc); set('n-drop', d.drop); set('n-f1', d.f1);
+      }));
+
+      const tabs = all('[role="tab"]');
+      const show = (tab: HTMLElement) => tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        byId(t.getAttribute('aria-controls')!).hidden = !on;
+      });
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => show(tab));
+        tab.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+          const next = tabs[(i + 1) % tabs.length];
+          show(next); next.focus();
+        });
+      });
+      show(tabs[0]);
+
+      const filters = all('[data-filter]');
+      const cards = all<HTMLElement>('.project');
+      filters.forEach((f) => f.addEventListener('click', () => {
+        press(filters, f);
+        const want = f.dataset.filter!;
+        cards.forEach((c) => { c.hidden = want !== 'all' && !c.dataset.areas!.split(' ').includes(want); });
+        set('count', `${cards.filter((c) => !c.hidden).length} projects`);
+      }));
+
+      const viewer = byId<HTMLDialogElement>('viewer');
+      all('.zoom').forEach((z) => z.addEventListener('click', () => {
+        const img = byId<HTMLImageElement>('viewer-img');
+        img.src = z.dataset.src!; img.alt = z.dataset.alt!;
+        viewer.showModal();
+      }));
+      viewer.addEventListener('click', (e) => { if (e.target === viewer) viewer.close(); });
+
+      const theme = byId('theme');
+      const isDark = () => (document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+      const label = () => { theme.textContent = isDark() ? 'Light theme' : 'Dark theme'; };
+      theme.addEventListener('click', () => {
+        const next = isDark() ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch {}
+        label();
+      });
+      label();
+
+      const links = all<HTMLAnchorElement>('a.nav[href^="#"]');
+      const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+        const link = links.find((l) => l.getAttribute('href') === `#${entry.target.id}`);
+        if (entry.isIntersecting) link?.setAttribute('aria-current', 'true'); else link?.removeAttribute('aria-current');
+      }), { rootMargin: '-40% 0px -55% 0px' });
+      ['work', 'tools'].forEach((id) => seen.observe(byId(id)));
     </script>
   </body>
 </html>
