@@ -1,0 +1,152 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/source-sans-3';
+import '../styles/global.css';
+import { modes, scenarios } from '../data/results';
+
+const title = 'Arckit Arihant: backend, distributed systems and machine learning';
+const description = 'Projects by Arckit Arihant, including StayGone, which tests whether deleted user data comes back.';
+const gh = 'https://github.com/arckit11';
+const base = import.meta.env.BASE_URL;
+const home = new URL(base, Astro.site).href;
+const first = scenarios[0];
+const tools = [
+  ['Languages', 'Java, Python, TypeScript, SQL'],
+  ['Backend', 'Spring Boot, FastAPI, Kafka, PostgreSQL, Redis'],
+  ['Frontend', 'React, Next.js'],
+  ['Machine learning', 'PyTorch, scikit-learn, Hugging Face'],
+  ['Operations', 'Docker, Prometheus, Grafana'],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={home} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={home} />
+    <meta property="og:image" content={`${home}img/share.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <header class="wrap flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 py-6">
+      <a href="#top" class="font-display text-xl font-bold !text-ink !no-underline">Arckit Arihant</a>
+      <nav aria-label="Main" class="flex gap-6">
+        <a href="#work">Projects</a>
+        <a href="#tools">Tools</a>
+        <a href={gh}>GitHub</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="wrap pt-10 pb-20" aria-labelledby="hero-title">
+        <h1 id="hero-title" class="max-w-4xl text-[clamp(2.5rem,7vw,4.75rem)] font-extrabold">I build backend systems, then try to break them.</h1>
+        <p class="mt-6 max-w-2xl text-xl text-soft">Here is one of those tests. My project <a href={`${gh}/StayGone`}>StayGone</a> deletes users while things go wrong, then reads every data store to see whether they came back. Pick any result.</p>
+
+        <div class="mt-10">
+          <table class="grid-results">
+            <caption class="sr-only">StayGone results for ten failure scenarios under three deletion designs</caption>
+            <colgroup><col style="width:25%" /><col /><col /><col /></colgroup>
+            <thead>
+              <tr><th scope="col">Failure</th>{modes.map((m) => <th scope="col">{m.name}</th>)}</tr>
+            </thead>
+            <tbody>
+              {scenarios.map((s, i) => (
+                <tr>
+                  <th scope="row">{s.name}</th>
+                  {s.cells.map((c, j) => (
+                    <td>
+                      <button type="button" class="cell" data-kind={c.kind} aria-pressed={i === 0 && j === 0 ? 'true' : 'false'} data-what={s.what} data-detail={c.detail} data-mode={modes[j].name} data-how={modes[j].how}>{c.label}</button>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div aria-live="polite" class="mt-5 max-w-3xl border-l-4 border-rule pl-4">
+            <p id="what" class="font-semibold">{first.what}</p>
+            <p><span id="mode">{modes[0].name}</span> design: <span id="detail">{first.cells[0].detail}</span></p>
+            <p id="how" class="text-soft">{modes[0].how}</p>
+          </div>
+          <p class="mt-4 max-w-3xl text-base text-soft">First run on 24 December 2026: one seed, 500 users per run, 50 deleted, nine data stores. This is an early smoke result, not the full benchmark. Both unguarded designs also leave erased users’ events readable in Kafka.</p>
+        </div>
+      </section>
+
+      <section id="work" class="border-t border-rule py-20">
+        <div class="wrap">
+          <h2>Projects</h2>
+
+          <article class="mt-12">
+            <h3><a href={`${gh}/StayGone`}>StayGone</a></h3>
+            <p class="mt-3 max-w-2xl">Proof of deletion for applications that copy user data into many places. It covers PostgreSQL, Kafka, Redis, MongoDB, Elasticsearch, S3 and vector databases, and comes with guard libraries for Java and Python, a web app, signed reports and a CI plugin.</p>
+            <p class="mt-2 text-soft">Java 21, Python, Kafka, PostgreSQL, Redis, Docker</p>
+          </article>
+
+          <article class="mt-20 grid items-start gap-8 md:grid-cols-[2fr_3fr]">
+            <div>
+              <h3><a href={`${gh}/Ticket-Sale`}>Surge Seat</a></h3>
+              <p class="mt-3">A flash-sale ticket booking engine. In two load tests on one laptop, with 2,000 shoppers and ten injected faults, no seat was sold twice, nobody was charged twice for a booking and the ledger balanced.</p>
+              <p class="mt-2 text-soft">Java, Spring Boot, React, PostgreSQL, Redis, Kafka</p>
+            </div>
+            <img class="shot" src={`${base}img/surge-seat.webp`} width="1440" height="900" loading="lazy" alt="Surge Seat’s seat map with seat C2 selected and a button to hold it" />
+          </article>
+
+          <article class="mt-20 grid items-start gap-8 md:grid-cols-[3fr_2fr]">
+            <div class="md:order-2">
+              <h3><a href={`${gh}/Orchestrix`}>Orchestrix</a></h3>
+              <p class="mt-3">A distributed job and workflow engine, shown through a document pipeline. Each PDF page is its own job. Crash a worker halfway through and the others take over its pages.</p>
+              <p class="mt-2 text-soft">Java 21, Spring Boot, Kafka, PostgreSQL, Redis</p>
+            </div>
+            <img class="shot md:order-1" src={`${base}img/orchestrix.webp`} width="1280" height="900" loading="lazy" alt="Orchestrix dashboard showing a crashed worker and its page waiting to be reassigned" />
+          </article>
+
+          <div class="mt-20 grid gap-12 md:grid-cols-2">
+            <article class="border-t-2 border-ink pt-5">
+              <h3><a href={`${gh}/LLM-Observability`}>LLM Observatory</a></h3>
+              <p class="mt-3">Tracing for applications that call language models: cost, latency percentiles, prompt and response replay, and alerts.</p>
+              <p class="mt-2 text-soft">Python, FastAPI, Next.js, Redis, PostgreSQL</p>
+            </article>
+            <article class="border-t-2 border-ink pt-5">
+              <h3><a href={`${gh}/Emotion-Classification-Fine-Tuning-Robustness-Evaluation`}>Emotion classifier</a></h3>
+              <p class="mt-3">DistilBERT fine-tuned with LoRA to read emotion in tweets, reaching 80.4% test accuracy against a 24.8% baseline. Tested on seven kinds of noisy text; cutting tweets short hurt most.</p>
+              <p class="mt-2 text-soft">Python, PyTorch, Hugging Face</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="tools" class="border-t border-rule py-20">
+        <div class="wrap">
+          <h2>Tools I use</h2>
+          <dl class="mt-8 max-w-3xl">
+            {tools.map(([k, v]) => (
+              <div class="grid gap-1 border-b border-rule py-3 sm:grid-cols-[14rem_1fr]"><dt class="font-semibold">{k}</dt><dd>{v}</dd></div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-rule py-12">
+      <div class="wrap">
+        <p>The code for everything here is on <a href={gh}>my GitHub</a>.</p>
+      </div>
+    </footer>
+
+    <script>
+      const cells = document.querySelectorAll<HTMLButtonElement>('.cell');
+      const set = (id: string, value = '') => { document.getElementById(id)!.textContent = value; };
+      cells.forEach((cell) => cell.addEventListener('click', () => {
+        cells.forEach((c) => c.setAttribute('aria-pressed', String(c === cell)));
+        const { what, detail, mode, how } = cell.dataset;
+        set('what', what); set('detail', detail); set('mode', mode); set('how', how);
+      }));
+    </script>
+  </body>
+</html>
