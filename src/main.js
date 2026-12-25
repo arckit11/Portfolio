@@ -41,6 +41,13 @@ $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
 }));
 $('#search').addEventListener('input', applyFilter);
 
+const shot = $('#shot'), base = shot.getAttribute('src').replace(/[^/]+$/, '');
+$$('[data-shot]').forEach((b) => b.addEventListener('click', () => {
+  shot.src = $('#shot-link').href = `${base}apiobserve-${b.dataset.shot}.webp`;
+  shot.alt = b.dataset.alt;
+  $$('[data-shot]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+}));
+
 const compare = $('.compare'), slide = $('#slide');
 const setSlide = (v) => { slide.value = v; compare.style.setProperty('--x', `${v}%`); };
 let swept = false;
