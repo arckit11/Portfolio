@@ -88,12 +88,15 @@ h2.wide{font-size:clamp(36px,6vw,72px)}
 .quote figcaption{margin-top:16px;font-weight:600}
 
 .journey details{border-top:1px solid var(--line);padding:18px 0}
-.journey summary{display:grid;grid-template-columns:130px 1fr 20px;gap:16px;cursor:pointer;font:800 22px var(--head);list-style:none}
+.journey summary{display:grid;grid-template-columns:170px 1fr 20px;gap:16px;cursor:pointer;font:800 22px var(--head);list-style:none}
 .journey summary::-webkit-details-marker{display:none}
 .journey summary::after{content:'+';color:var(--orange)}
 .journey details[open] summary::after{content:'\2212'}
 .journey time{color:var(--red);font-size:16px;align-self:center}
-.journey p{margin:10px 0 0 146px;color:var(--soft);max-width:60ch}
+.journey p{margin:10px 0 0 186px;color:var(--soft);max-width:60ch}
+.points{margin:12px 0 0 186px;color:var(--soft);max-width:70ch;list-style:disc;padding-left:18px}
+.points li{margin-top:6px}.points li::marker{color:var(--orange)}
+h3.timeline{font-size:28px;margin:56px 0 14px}
 
 .contact{display:grid;grid-template-columns:3fr 2fr;gap:40px}
 .contact li a{display:flex;justify-content:space-between;gap:16px;padding:22px 4px;border-top:1px solid var(--line)}
@@ -145,7 +148,7 @@ body.film{cursor:none}body.film *{cursor:none!important}
   .stats{margin-top:30px}
   section{padding:80px 18px 0}
   .journey summary{grid-template-columns:1fr 20px;font-size:19px}.journey time{grid-column:1/-1}
-  .journey p{margin-left:0}
+  .journey p,.points{margin-left:0}
   .steps li{grid-template-columns:24px 1fr}.steps li span{grid-column:2}
   .bar{gap:8px;font-size:11px;padding:6px 8px;bottom:8px}.bar progress{display:none}
 }
