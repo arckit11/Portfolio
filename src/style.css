@@ -127,7 +127,8 @@ footer{max-width:1200px;margin:110px auto 0;padding:26px 24px;border-top:1px sol
 @keyframes blink{0%,40%,100%{opacity:1}20%{opacity:.2}}
 
 #layer{position:absolute;left:0;top:0;width:100%;overflow:clip;pointer-events:none;z-index:50}
-.cursor{position:absolute;left:0;top:0;width:22px;height:22px;will-change:transform}
+.cursor{position:absolute;left:0;top:0;width:22px;height:22px;will-change:transform;transition:opacity .5s}
+#layer.done .cursor{opacity:0}
 .cursor svg{position:absolute;overflow:visible;transition:opacity .15s}
 .cursor .trail{translate:9px 9px;opacity:.55;filter:brightness(.55)}
 .cursor .beam,.cursor.typing .arrow{opacity:0}.cursor.typing .beam{opacity:1}.cursor.typing .trail{opacity:0}
