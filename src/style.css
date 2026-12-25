@@ -173,7 +173,7 @@ h2.ask{margin-top:1.5rem;max-width:18ch;line-height:.95;font-size:5rem}
 .portrait{height:86vh;width:min(87.5vh,96vw)}
 @media (min-width:640px){.portrait{width:min(87.5vh,96vw)}}
 .portrait .liquid .media{object-fit:contain}
-h1.name{z-index:10;display:grid;grid-template-columns:1fr 25.5vh 1fr;bottom:36vh;transform:none;font-size:min(12.9vw,23.5vh);pointer-events:none}
+h1.name{z-index:10;display:grid;--gap:min(25.5vh,28vw);grid-template-columns:1fr var(--gap) 1fr;bottom:36vh;transform:none;font-size:min(23.5vh,calc((100vw - var(--gap) - 90px) / 6.1));pointer-events:none}
 h1.name .ln{padding-bottom:.02em}
 h1.name .ln:first-child{justify-self:end}
 h1.name .ln:last-child{justify-self:start;grid-column:3}
